@@ -136,9 +136,9 @@ def export_pdf(  # noqa: PLR0915 - linear pipeline reads better than splitting
     """Build a single PDF from an Obsidian tree according to ``request``."""
     toc_depth(request.options)
     outside_mode(request.options)
+    register_native_dependencies()
     apply_weasyprint_patches(request.options)
     apply_svg_text_fix()
-    register_native_dependencies()
     ensure_pandoc()
     log = OutsideLinkCounter(log)
 
@@ -277,9 +277,9 @@ def export_redline(  # noqa: PLR0915 - linear pipeline reads better than splitti
 ) -> Path:
     """Build a redline (tracked-changes) PDF between two versions of a folder or note."""
     outside_mode(request.options)
+    register_native_dependencies()
     apply_weasyprint_patches(request.options)
     apply_svg_text_fix()
-    register_native_dependencies()
     ensure_pandoc()
     log = OutsideLinkCounter(log)
 

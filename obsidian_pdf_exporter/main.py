@@ -97,16 +97,32 @@ def setup(
             )
         raise typer.Exit(code=1)
 
-    installed = [*d.missing_libs]
-    if not d.pandoc_present:
-        installed.append("pandoc")
+    before = _missing_items(d)
 
     code = apply_fix(d, assume_yes=yes)
-    if code == 0:
-        _console.print(
-            f"[green]Installed:[/green] {', '.join(installed)}.",
-        )
-    raise typer.Exit(code=code)
+    if code != 0:
+        raise typer.Exit(code=code)
+
+    after = diagnose()
+    remaining = _missing_items(after)
+    installed = [item for item in before if item not in remaining]
+    if installed:
+        _console.print(f"[green]Installed:[/green] {', '.join(installed)}.")
+    if remaining:
+        _console.print(f"[red]Still missing:[/red] {', '.join(remaining)}.")
+        if after.missing_libs:
+            _console.print(
+                "If the libraries are installed in a non-standard folder, set "
+                "OBSIDIAN_PDF_GTK_PATH to that folder."
+            )
+        raise typer.Exit(code=1)
+
+
+def _missing_items(d: Diagnosis) -> list[str]:
+    items = list(d.missing_libs)
+    if not d.pandoc_present:
+        items.append("pandoc")
+    return items
 
 
 def _print_diagnosis(d: Diagnosis) -> None:

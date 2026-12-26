@@ -191,7 +191,7 @@ def _macos_plan(missing: list[str]) -> tuple[str | None, str | None, list[str]]:
         return (
             None,
             None,
-            ["Install Homebrew (https://brew.sh), then re-run `ope doctor --fix`."],
+            ["Install Homebrew (https://brew.sh), then re-run `ope setup`."],
         )
     return "brew", "brew install pango", []
 
@@ -236,6 +236,9 @@ def _lib_present(name: str) -> bool:
     On Windows, ``ctypes.util.find_library`` only probes ``<name>.dll`` on
     PATH and so misses MinGW-named DLLs (``lib<name>-<soversion>.dll``) used
     by every recommended GTK3 installer. Scan candidate dirs directly there.
+    On macOS, ``register_native_dependencies`` extends
+    ``ctypes.util.find_library`` to search the same candidate folders that
+    exports use.
     """
     if sys.platform == "win32":
         return _windows_lib_present(name)
